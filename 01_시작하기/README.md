@@ -1,68 +1,70 @@
-# bptc 데이터 실습 패키지
+# bptc 데이터 실습 패키지 — 시작 가이드
 
-부산 직장인 대상 SQL 실습용 SQLite 데이터베이스 세 종.
-도시철도 + 부동산 + 주식. 약 250만 행, 23개 테이블.
+부산 도시철도 · 부동산 · 주식 SQLite 데이터베이스 3종.
+약 240만 행, 23개 테이블.
 
 ---
 
 ## 패키지 구조
 
 ```
-bptc_data_pack/
+bptc-data-pack/
+├── 01_시작하기/
+│   └── README.md                 이 파일
 │
-├── bptc_busan.db        (66MB)   부산 도시철도
-├── bptc_stocks.db       (83MB)   한국 주식
-├── bptc_realestate.db  (149MB)   부산 부동산 + 학군
+├── 02_데이터베이스/
+│   ├── SCHEMA.sql                전체 테이블 CREATE 문
+│   ├── 압축/
+│   │   └── bptc_all.zip          DB 3종 통합 (68MB)
+│   ├── bptc_busan.db             부산 도시철도 (압축 풀면 생김)
+│   ├── bptc_stocks.db            한국 주식
+│   ├── bptc_realestate.db        부산 부동산
+│   ├── schemas/                  DB별 ERD + 컬럼 설명
+│   └── sample_queries/           샘플 쿼리 35개
 │
-└── student_materials/
-    ├── 01_시작하기/
-    │   └── README.md           이 파일
-    │
-    ├── 02_데이터베이스/
-    │   ├── SCHEMA.sql          모든 테이블 CREATE 문
-    │   ├── schemas/            DB별 ERD + 컬럼 설명 3개
-    │   └── sample_queries/     DB별 샘플 쿼리 35개
-    │
-    ├── 03_AI활용/
-    │   ├── CLAUDE.md           AI에게 첨부할 컨텍스트
-    │   └── 프롬프트_템플릿.md   AI에게 SQL 시키는 패턴
-    │
-    └── 04_실습_가이드/
-        ├── 실습_시나리오_5단계.md   강의 진행 흐름
-        └── 이런것도_할수있어요.md    DB별 예시 9가지
+├── 03_AI활용/
+│   ├── CLAUDE.md                 AI에게 첨부할 컨텍스트
+│   └── 프롬프트_템플릿.md         AI에게 SQL 시키는 패턴
+│
+└── 04_실습_가이드/
+    ├── 실습_시나리오_5단계.md
+    └── 이런것도_할수있어요.md
 ```
 
 ---
 
 ## 5분 시작 가이드
 
-### 1. SQLite 도구 설치
+### 1단계 · 압축 풀기
 
-| 도구 | 비고 |
-|------|------|
-| DB Browser for SQLite | 무료 GUI · https://sqlitebrowser.org |
-| TablePlus | 유료 (무료 제한 버전 있음) |
-| VS Code + SQLite Viewer | VS Code 사용자 |
-| `sqlite3` 터미널 | 명령줄 사용자 |
-
-### 2. DB 열기
-
-DB Browser 사용 시
-1. `Open Database` → `bptc_busan.db` 선택
-2. `Execute SQL` 탭에서 쿼리 실행
-3. 결과를 CSV/JSON으로 내보내기
-
-터미널 사용 시
 ```bash
-sqlite3 bptc_busan.db
-> .tables
-> SELECT * FROM lines;
-> .quit
+cd 02_데이터베이스
+unzip 압축/bptc_all.zip
 ```
 
-### 3. 샘플 쿼리
+`bptc_busan.db`, `bptc_stocks.db`, `bptc_realestate.db` 3개 파일이 같은 폴더에 생깁니다.
 
-`02_데이터베이스/sample_queries/` 폴더의 SQL 파일을 난이도 순서대로 실행.
+### 2단계 · Claude Code 열기
+
+이 폴더에서 Claude Code를 켭니다.
+
+### 3단계 · 첫 질문
+
+Claude Code 첫 메시지로:
+
+```
+03_AI활용/CLAUDE.md 파일을 읽어줘.
+이제 bptc_busan.db에서 서면역 시간대별 평균 승차 인원을
+표로 보여줘.
+```
+
+Claude Code가:
+1. CLAUDE.md를 읽고 DB 구조 파악
+2. SQL을 짜고
+3. 직접 DB를 조회해서
+4. 결과를 표로 정리
+
+별도 GUI 도구는 필요하지 않습니다. 본인 질문만 던지면 됩니다.
 
 ---
 
@@ -78,7 +80,7 @@ sqlite3 bptc_busan.db
 | 부산 학교 | schools | 615 | school_name·school_type·lat·lng |
 | 부산 의료기관 | medical | 5,623 | name·category·gu_name |
 
-합계 약 250만 행, 23개 테이블.
+합계 약 240만 행, 23개 테이블.
 
 ---
 
@@ -87,25 +89,39 @@ sqlite3 bptc_busan.db
 | 단계 | 내용 |
 |------|------|
 | 1. 질문하기 | 본인 관심사로 시작 ("내 동네 시세 추이") |
-| 2. 기획하기 | 차트 구성 설계 |
-| 3. 만들기 | AI에게 SQL 요청 후 차트 생성 |
-| 4. 검토하기 | AI 답변을 데이터로 검증 |
+| 2. 기획하기 | 답을 얻기 위해 무엇이 필요한지 설계 |
+| 3. 만들기 | Claude Code에게 SQL과 차트 요청 |
+| 4. 검토하기 | 받은 답이 맞는지 다시 시켜 확인 |
 | 5. 개선하기 | 본인 회사 데이터로 변형 |
 
 ---
 
 ## AI 활용 흐름
 
-수강생이 SQL을 직접 작성하지 않는다. 흐름은 다음과 같다.
+SQL을 직접 작성하지 않습니다. 흐름은 다음과 같습니다.
 
 ```
-1. 03_AI활용/CLAUDE.md를 AI 첫 메시지에 첨부
+1. 03_AI활용/CLAUDE.md를 Claude Code에 첨부
 2. 자연어로 질문 ("해운대구 5년 시세 추이")
-3. AI가 생성한 SQL을 DB Browser에 붙여넣기
-4. 결과를 AI에게 전달, "차트 HTML로 만들어줘" 요청
+3. Claude Code가 SQL을 짜고 DB를 조회
+4. 결과 → "차트 HTML로 만들어줘" 요청
 ```
 
-자세한 프롬프트 패턴은 `03_AI활용/프롬프트_템플릿.md` 참조.
+자세한 프롬프트 패턴은 `03_AI활용/프롬프트_템플릿.md`.
+
+---
+
+## 답이 이상할 때
+
+Claude Code도 오류 없이 틀린 답을 줄 수 있습니다. 받은 답이 이상하면 다음 한 문장을 그대로 던집니다.
+
+```
+"이 결과 다시 봐줘.
+표 합치면서 숫자가 부풀려진 건 아닌지,
+평균이 한쪽으로 쏠린 건 아닌지,
+조건 이름이 데이터랑 정확히 맞는지,
+단위가 맞는지 확인해서 알려줘."
+```
 
 ---
 
@@ -146,6 +162,6 @@ sqlite3 bptc_busan.db
 
 ## 문의
 
-- SQL 막힘: AI 도구에 `02_데이터베이스/SCHEMA.sql` 첨부 후 질문
+- SQL 막힘: Claude Code에 `02_데이터베이스/SCHEMA.sql` 첨부 후 질문
 - 데이터 의문: `02_데이터베이스/schemas/` 폴더 ERD 확인
-- DB 손상: 원본 파일 다시 받으면 됨 (SQLite 단일 파일 구조)
+- DB 손상: zip 파일 다시 풀면 됨
